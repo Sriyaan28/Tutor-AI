@@ -841,8 +841,8 @@
         
         function type() {
             if (i < rawText.length) {
-                container.textContent += rawText.charAt(i);
-                i++;
+                container.textContent += rawText.substring(i, i + 3);
+                i += 3;
                 els.messagesContainer.scrollTop = els.messagesContainer.scrollHeight;
                 setTimeout(type, speed);
             } else {

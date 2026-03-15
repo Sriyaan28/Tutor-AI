@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Tutor — Login</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at top, #e3f2fd, #cfd8dc, #b0bec5);
+      --card-bg: rgba(255, 255, 255, 0.14);
+      --card-border: rgba(255, 255, 255, 0.35);
+      --card-shadow: 0 18px 40px rgba(15, 23, 42, 0.25);
+      --accent: #546e7a;
+      --accent-soft: rgba(84, 110, 122, 0.08);
+      --text-main: #1f2933;
+      --text-muted: #6b7b8c;
+      --error: #c62828;
+      --success: #2e7d32;
+      --input-bg: rgba(255, 255, 255, 0.65);
+      --input-border: rgba(148, 163, 184, 0.7);
+      --backdrop-blur: 20px;
+      --radius-lg: 20px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+      background: var(--bg-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Neon orb background */
+
+    .orb-layer {
+      position: fixed;
+      inset: -140px;
+      z-index: 0;
+      pointer-events: none;
+      filter: blur(3px);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      mix-blend-mode: screen;
+      opacity: 0.8;
+      will-change: transform;
+      box-shadow: 0 0 50px rgba(255, 255, 255, 0.35);
+    }
+
+    .orb-large {
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle at 30% 20%, #00e5ff, #304ffe);
+      animation: orbDriftLarge 26s ease-in-out infinite;
+    }
+
+    .orb-small {
+      width: 210px;
+      height: 210px;
+      background: radial-gradient(circle at 20% 10%, #ffea00, #ff4081);
+      animation: orbDriftSmall 32s ease-in-out infinite;
+    }
+
+    @keyframes orbDriftLarge {
+      0% {
+        transform: translate3d(-12%, -10%, 0) scale(1);
+      }
+      25% {
+        transform: translate3d(40%, -24%, 40px) scale(1.08);
+      }
+      50% {
+        transform: translate3d(78%, 4%, -40px) scale(0.96);
+      }
+      75% {
+        transform: translate3d(18%, 46%, 30px) scale(1.04);
+      }
+      100% {
+        transform: translate3d(-12%, -10%, 0) scale(1);
+      }
+    }
+
+    @keyframes orbDriftSmall {
+      0% {
+        transform: translate3d(60%, 60%, -20px) scale(1);
+      }
+      20% {
+        transform: translate3d(75%, 18%, 35px) scale(0.9);
+      }
+      45% {
+        transform: translate3d(20%, -6%, 0) scale(1.05);
+      }
+      70% {
+        transform: translate3d(-5%, 42%, 25px) scale(0.92);
+      }
+      100% {
+        transform: translate3d(60%, 60%, -20px) scale(1);
+      }
+    }
+
+    .page-wrap {
+      width: 100%;
+      max-width: 960px;
+      padding: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .auth-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 28px;
+      align-items: center;
+    }
+
+    @media (max-width: 768px) {
+      .auth-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .brand-card {
+      padding: 32px 30px;
+      border-radius: 28px;
+      background: radial-gradient(circle at top left, #ffffffb0, #eceff1b3)
+        border-box;
+      box-shadow: 0 26px 60px rgba(15, 23, 42, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand-card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(
+        circle at 0 0,
+        rgba(255, 255, 255, 0.7),
+        transparent 55%
+      );
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    .brand-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .logo-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 26px;
+      padding: 6px 11px;
+      background: rgba(255, 255, 255, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      backdrop-filter: blur(12px);
+    }
+
+    .logo-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 18px;
+      margin-right: 10px;
+      background: linear-gradient(135deg, #cfd8dc, #eceff1);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+      color: #263238;
+    }
+
+    .brand-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .brand-heading h1 {
+      margin: 0;
+      font-size: 26px;
+      letter-spacing: 0.03em;
+    }
+
+    .brand-sub {
+      margin: 0 0 18px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .brand-highlights {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.7);
+      display: grid;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: rgba(255, 255, 255, 0.5);
+      color: var(--text-muted);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      background: #81c784;
+    }
+
+    .auth-card {
+      position: relative;
+      padding: 26px 24px 24px;
+      border-radius: var(--radius-lg);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(var(--backdrop-blur));
+    }
+
+    .auth-header {
+      margin-bottom: 16px;
+    }
+
+    .auth-header h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .auth-header p {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .tabs {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.42);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: background 0.15s ease, color 0.15s ease,
+        box-shadow 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.16);
+    }
+
+    form {
+      display: none;
+      margin-top: 4px;
+    }
+
+    form.active {
+      display: block;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 4px;
+      color: var(--text-main);
+    }
+
+    input[type="email"],
+    input[type="password"],
+    input[type="text"] {
+      width: 100%;
+      padding: 9px 11px;
+      font-size: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+      outline: none;
+      color: var(--text-main);
+      transition: border 0.15s ease, box-shadow 0.15s ease,
+        background 0.15s ease;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(84, 110, 122, 0.2);
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    /* Password peek */
+
+    .password-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-wrapper input {
+      padding-right: 70px;
+    }
+
+    .peek-btn {
+      position: absolute;
+      right: 8px;
+      border: none;
+      background: transparent;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .peek-btn:hover {
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--accent);
+    }
+
+    .actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .remember {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .remember input {
+      width: 14px;
+      height: 14px;
+    }
+
+    .link-muted {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    .link-muted:hover {
+      text-decoration: underline;
+    }
+
+    .link-button {
+      border: none;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .primary-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 14px;
+      border: none;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      background: linear-gradient(135deg, #cfd8dc, #b0bec5);
+      color: #263238;
+      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.22);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease,
+        filter 0.1s ease;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 13px 26px rgba(15, 23, 42, 0.25);
+      filter: brightness(1.02);
+    }
+
+    .primary-btn:active {
+      transform: translateY(0);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.22);
+    }
+
+    .btn-icon {
+      font-size: 16px;
+      opacity: 0.8;
+    }
+
+    .message {
+      margin-top: 8px;
+      font-size: 13px;
+      min-height: 18px;
+    }
+
+    .message.error {
+      color: var(--error);
+    }
+
+    .message.success {
+      color: var(--success);
+    }
+
+    .message.info {
+      color: var(--text-muted);
+    }
+
+    .footnote {
+      margin-top: 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <!-- Background orbs -->
+  <div class="orb-layer">
+    <div class="orb orb-large"></div>
+    <div class="orb orb-small"></div>
+  </div>
+
+  <div class="page-wrap">
+    <div class="auth-layout">
+      <!-- Left side -->
+      <section class="brand-card">
+        <div class="brand-inner">
+          <div class="logo-mark">
+            <div class="logo-circle">AI</div>
+            AI Tutor
+          </div>
+
+          <div class="brand-heading">
+            <h1>Welcome to AI Tutor</h1>
+          </div>
+          <p class="brand-sub">
+            Your personal AI-powered study companion for summaries, mind maps,
+            quizzes, and more.
+          </p>
+
+          <div class="brand-highlights">
+            <span class="badge-pill">
+              <span class="dot"></span>
+              Local + cloud hybrid engine
+            </span>
+            <span>• Summaries, MCQs, mindmaps from your notes and PDFs.</span>
+            <span>• Designed for students who actually want to understand.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: auth card -->
+      <section class="auth-card">
+        <header class="auth-header">
+          <h2>Sign in to continue</h2>
+          <p>Access your AI Tutor dashboard and learning tools.</p>
+        </header>
+
+        <div class="tabs">
+          <button
+            type="button"
+            class="tab-btn active"
+            data-tab="login"
+          >
+            Login
+          </button>
+          <button
+            type="button"
+            class="tab-btn"
+            data-tab="signup"
+          >
+            Sign up
+          </button>
+        </div>
+
+        <!-- Login form -->
+        <form id="loginForm" class="active">
+          <div class="form-group">
+            <label for="loginEmail">Email</label>
+            <input
+              type="email"
+              id="loginEmail"
+              placeholder="you@example.com"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <div class="password-wrapper">
+              <input
+                type="password"
+                id="loginPassword"
+                placeholder="••••••••"
+                required
+              />
+              <button
+                type="button"
+                class="peek-btn"
+                data-target="loginPassword"
+              >
+                Show
+              </button>
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <label class="remember">
+              <input type="checkbox" id="rememberMe" />
+              <span>Remember me</span>
+            </label>
+            <button
+              type="button"
+              class="link-muted link-button"
+              id="forgotHelp"
+            >
+              Forgot password?
+            </button>
+          </div>
+
+          <button type="submit" class="primary-btn">
+            <span class="btn-icon">→</span>
+            <span>Continue</span>
+          </button>
+        </form>
+
+        <!-- Signup form -->
+        <form id="signupForm">
+          <div class="form-group">
+            <label for="signupName">Name (optional)</label>
+            <input
+              type="text"
+              id="signupName"
+              placeholder="Your name"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="signupEmail">Email</label>
+            <input
+              type="email"
+              id="signupEmail"
+              placeholder="you@example.com"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="signupPassword">Password</label>
+            <div class="password-wrapper">
+              <input
+                type="password"
+                id="signupPassword"
+                placeholder="Create a password"
+                required
+              />
+              <button
+                type="button"
+                class="peek-btn"
+                data-target="signupPassword"
+              >
+                Show
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="signupPassword2">Confirm password</label>
+            <div class="password-wrapper">
+              <input
+                type="password"
+                id="signupPassword2"
+                placeholder="Repeat password"
+                required
+              />
+              <button
+                type="button"
+                class="peek-btn"
+                data-target="signupPassword2"
+              >
+                Show
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="primary-btn">
+            <span class="btn-icon">✳</span>
+            <span>Create account</span>
+          </button>
+        </form>
+
+        <div id="message" class="message"></div>
+
+        <p class="footnote">
+          By continuing, you agree to use AI Tutor for learning and practice only.
+        </p>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // Tab switching
+    const tabButtons = document.querySelectorAll(".tab-btn");
+    const loginForm = document.getElementById("loginForm");
+    const signupForm = document.getElementById("signupForm");
+    const messageEl = document.getElementById("message");
+
+    function showMessage(type, text) {
+      messageEl.textContent = text || "";
+      messageEl.className = "message";
+      if (type) {
+        messageEl.classList.add(type);
+      }
+    }
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tabButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        const tab = btn.dataset.tab;
+        if (tab === "login") {
+          loginForm.classList.add("active");
+          signupForm.classList.remove("active");
+        } else {
+          signupForm.classList.add("active");
+          loginForm.classList.remove("active");
+        }
+        showMessage(null, "");
+      });
+    });
+
+    // Password peek buttons
+    const peekButtons = document.querySelectorAll(".peek-btn");
+    peekButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.dataset.target;
+        const input = document.getElementById(targetId);
+        if (!input) return;
+
+        if (input.type === "password") {
+          input.type = "text";
+          btn.textContent = "Hide";
+        } else {
+          input.type = "password";
+          btn.textContent = "Show";
+        }
+      });
+    });
+
+    // "Forgot password?" alternative helper
+    const forgotHelp = document.getElementById("forgotHelp");
+    if (forgotHelp) {
+      forgotHelp.addEventListener("click", () => {
+        showMessage(
+          "info",
+          "Password reset isn't set up yet. For now, you can create a new account with a different email."
+        );
+      });
+    }
+
+    // Login submit
+    loginForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      showMessage(null, "");
+
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+
+      if (!email || !password) {
+        showMessage("error", "Please fill in both email and password.");
+        return;
+      }
+
+      try {
+        showMessage(null, "Signing you in...");
+        const res = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        });
+
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+          showMessage("success", "Login successful. Redirecting...");
+          window.location.href = "/app";
+        } else {
+          showMessage("error", data.message || "Login failed. Check details.");
+        }
+      } catch (err) {
+        console.error(err);
+        showMessage("error", "Unable to reach server. Try again.");
+      }
+    });
+
+    // Signup submit
+    signupForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      showMessage(null, "");
+
+      const name = document.getElementById("signupName").value.trim();
+      const email = document.getElementById("signupEmail").value.trim();
+      const password = document.getElementById("signupPassword").value;
+      const password2 = document.getElementById("signupPassword2").value;
+
+      if (!email || !password || !password2) {
+        showMessage("error", "Please fill all required fields.");
+        return;
+      }
+
+      if (password !== password2) {
+        showMessage("error", "Passwords do not match.");
+        return;
+      }
+
+      try {
+        showMessage(null, "Creating your account...");
+        const res = await fetch("/api/signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, password }),
+        });
+
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+          showMessage(
+            "success",
+            "Account created. You can log in with your email and password."
+          );
+          // Auto-switch to login tab
+          tabButtons.forEach((b) => {
+            if (b.dataset.tab === "login") b.click();
+          });
+        } else {
+          showMessage("error", data.message || "Sign up failed.");
+        }
+      } catch (err) {
+        console.error(err);
+        showMessage("error", "Unable to reach server. Try again.");
+      }
+    });
+  </script>
+</body>
+</html>

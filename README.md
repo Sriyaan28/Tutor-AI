@@ -48,7 +48,15 @@ pip install Flask requests python-dotenv werkzeug
 
 ### 3. Run the Server
 
-To start the local development server:
+**The Easy Way (Windows only):**
+Simply double-click the `run.bat` file in your project folder, or run it from the root of your project:
+```powershell
+.\run.bat
+```
+This script will automatically activate the virtual environment and start the Flask server for you.
+
+**The Manual Way:**
+If you prefer running it manually after activating your virtual environment (`venv`):
 
 ```powershell
 python app.py
